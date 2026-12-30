@@ -3,6 +3,8 @@
 Unlimited Chess.com-style **Game Review** in your browser — no login, no
 password, and no one-review-per-day limit.
 
+**▶ Live: https://chessreview567.vercel.app**
+
 Enter a Chess.com username and pick a recent game, paste a Chess.com game
 link, or paste any PGN. Stockfish analyzes every position on your own device
 and grades each move the way Chess.com does: Brilliant, Great, Best,
@@ -36,7 +38,7 @@ them instantly from **Saved reviews** — nothing is uploaded anywhere.
 - **Analysis** runs [Stockfish](https://stockfishchess.org) (16, single-
   threaded WebAssembly build; falls back to Stockfish 10) inside a Web
   Worker, so the page never freezes. Single-threaded means it works on
-  GitHub Pages without COOP/COEP headers. Depth is selectable:
+  plain static hosting without COOP/COEP headers. Depth is selectable:
   Fast / Normal / Deep.
 - **Move grades** are based on win-percentage loss (the Lichess win% model):
   how much winning chance a move gave away compared with the engine's best
@@ -67,9 +69,9 @@ they do when hosted.)
 ## Hosting
 
 The site is plain static files (`index.html`, `styles.css`, `app.js`) and is
-hosted on **GitHub Pages** from this repository — push to `main` and Pages
-serves it as-is. Libraries (chess.js, Stockfish, piece SVGs) load from
-public CDNs with CORS enabled.
+hosted free on **Vercel** at https://chessreview567.vercel.app — every push
+to `main` redeploys automatically. Libraries (chess.js, Stockfish, piece
+SVGs) load from public CDNs with CORS enabled.
 
 ## Credits & licences
 
