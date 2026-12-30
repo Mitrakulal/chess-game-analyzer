@@ -805,7 +805,13 @@ function renderMoveList(scroll) {
     cell.addEventListener("click", () => gotoPly(parseInt(cell.dataset.ply, 10)));
   });
   if (scroll) {
-    box.querySelector(".move-cell.is-current")?.scrollIntoView({ block: "nearest" });
+    // Scroll inside the move box only — scrollIntoView would yank the whole
+    // page (and the board) away on mobile.
+    const cur = box.querySelector(".move-cell.is-current");
+    if (cur) {
+      const target = cur.offsetTop - box.clientHeight / 2 + cur.clientHeight / 2;
+      box.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
+    }
   }
 }
 
@@ -860,6 +866,8 @@ function loadGame(pgn, opts = {}) {
     else if (game.black.toLowerCase() === state.username.toLowerCase()) state.orientation = "b";
   }
   $("entryCard").classList.add("is-hidden");
+  document.body.classList.add("in-review");
+  if (window.matchMedia("(max-width: 820px)").matches) window.scrollTo(0, 0);
   finishAnalysisUi();
   renderBoard();
   renderReview(false);
@@ -941,6 +949,9 @@ async function onFetchGames() {
   try {
     const games = await fetchRecentGames(username);
     renderGamesList(games, username);
+    if (games.length && window.matchMedia("(max-width: 820px)").matches) {
+      $("gamesList").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   } catch (err) {
     if (err.message === "not-found") {
       showEntryError(`Chess.com has no player named "${username}". Check the spelling and try again.`);
@@ -1091,10 +1102,39 @@ function init() {
   $("loadPgnBtn").addEventListener("click", onLoadPgn);
   $("newGameBtn").addEventListener("click", () => {
     stopAutoplay();
+    document.body.classList.remove("in-review");
     $("entryCard").classList.remove("is-hidden");
     renderSaved();
-    $("entryCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (window.matchMedia("(max-width: 820px)").matches) window.scrollTo(0, 0);
+    else $("entryCard").scrollIntoView({ behavior: "smooth", block: "start" });
   });
+
+  // Mobile Review | Moves tabs
+  document.querySelectorAll(".review-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".review-tab").forEach((t) =>
+        t.classList.toggle("is-active", t === tab));
+      $("reviewCard").dataset.mobileTab = tab.dataset.rtab;
+      if (tab.dataset.rtab === "moves") renderMoveList(true);
+    });
+  });
+
+  // Swipe left/right on the board to step through moves (mobile)
+  let touchX = null, touchY = null;
+  const boardWrap = $("boardWrap");
+  boardWrap.addEventListener("touchstart", (e) => {
+    touchX = e.changedTouches[0].clientX;
+    touchY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  boardWrap.addEventListener("touchend", (e) => {
+    if (touchX === null || !state.game) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    touchX = touchY = null;
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    stopAutoplay();
+    gotoPly(state.ply + (dx < 0 ? 1 : -1), true);
+  }, { passive: true });
 
   $("analyzeBtn").addEventListener("click", runAnalysis);
   $("cancelBtn").addEventListener("click", () => {

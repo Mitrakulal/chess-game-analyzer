@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Chess Game Analyzer — Free Game Review</title>
 <meta name="description" content="Unlimited Chess.com-style game review: enter a Chess.com username, paste a game link or PGN, and get Stockfish analysis with accuracy, blunders and best moves. No login, no daily limit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2381b64c'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%23fff'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
@@ -51,8 +51,8 @@
       <button id="btnNext" class="ctl" type="button" title="Next move (→)">▶</button>
       <button id="btnLast" class="ctl" type="button" title="Last move (End)">⏭</button>
       <span class="ctl-sep"></span>
-      <button id="btnFlip" class="ctl" type="button" title="Flip board (F)">⇅ Flip</button>
-      <button id="btnArrow" class="ctl ctl-toggle is-on" type="button" title="Show best-move arrow" aria-pressed="true">➤ Best</button>
+      <button id="btnFlip" class="ctl" type="button" title="Flip board (F)"><span class="ctl-icon">⇅</span><span class="ctl-label">Flip</span></button>
+      <button id="btnArrow" class="ctl ctl-toggle is-on" type="button" title="Show best-move arrow" aria-pressed="true"><span class="ctl-icon">➤</span><span class="ctl-label">Best</span></button>
     </div>
     <p class="kbd-hint">← → step through moves · F flip · Space autoplay</p>
   </section>
@@ -95,6 +95,11 @@
       <div id="entryError" class="error-box is-hidden" role="alert"></div>
       <div id="entryBusy" class="busy-box is-hidden"><span class="spinner"></span><span id="entryBusyText">Loading…</span></div>
 
+      <div class="mobile-perks" aria-hidden="true">
+        <p><strong>♟ Unlimited Game Review</strong> — Stockfish grades every move, Brilliant to Blunder.</p>
+        <p><strong>No login, no daily limit</strong> — public games only, analysis runs on your phone.</p>
+      </div>
+
       <div id="savedSection" class="saved-section is-hidden">
         <h3 class="section-title">Saved reviews</h3>
         <div id="savedList" class="saved-list"></div>
@@ -102,7 +107,7 @@
     </section>
 
     <!-- Review card -->
-    <section class="card is-hidden" id="reviewCard" aria-label="Game review">
+    <section class="card is-hidden" id="reviewCard" aria-label="Game review" data-mobile-tab="review">
       <div class="review-head">
         <h2 id="reviewTitle">Game Review</h2>
         <span id="reviewMeta" class="review-meta"></span>
@@ -123,6 +128,11 @@
         <span class="progress-text" id="progressText"></span>
       </div>
       <div id="analysisError" class="error-box is-hidden" role="alert"></div>
+
+      <div class="review-tabs" role="tablist" aria-label="Review sections">
+        <button class="review-tab is-active" data-rtab="review" role="tab" type="button">Review</button>
+        <button class="review-tab" data-rtab="moves" role="tab" type="button">Moves</button>
+      </div>
 
       <div class="accuracy-row" id="accuracyRow"></div>
 
